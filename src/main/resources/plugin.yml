@@ -1,9 +1,11 @@
 name: DialogsPlus
-version: '2.3'
+version: '3.0'
 main: com.motol.dialogsplus.DialogsPlus
 api-version: '26.3'
 author: motol
 folia-supported: true
+libraries:
+  - org.jetbrains.kotlin:kotlin-stdlib:2.4.21
 
 commands:
   dialogs:

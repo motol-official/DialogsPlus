@@ -4,7 +4,7 @@
 # Format:  <menu-id>: "/customcommand"
 # Example: typing "/menu" in-game opens the menu with id "main"
 # NOTE: changes here require a full server restart to take effect
-#       (unlike menu YAML files, which /dialogsplus reload picks up live).
+#       (unlike menu YAML files, which /dialogsplus reload picks up instantly).
 commands:
   main: "/menu"
 
