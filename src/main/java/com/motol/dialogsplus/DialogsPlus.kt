@@ -19,6 +19,8 @@ class DialogsPlus : JavaPlugin() {
         private set
     private lateinit var configManager: ConfigManager
     private lateinit var menuOpener: MenuOpener
+    private lateinit var dialogCommand: DialogCommand
+    private lateinit var adminCommand: ReloadCommand
 
     override fun onEnable() {
         logger.info("Dialogs+ enabled")
@@ -41,8 +43,10 @@ class DialogsPlus : JavaPlugin() {
         val actionExecutor = ActionExecutor(menuManager)
         menuOpener = MenuOpener(menuManager, actionExecutor, configManager)
 
-        getCommand("dialogs")?.setExecutor(DialogCommand(menuOpener))
-        getCommand("dialogsplus")?.setExecutor(ReloadCommand(menuManager, configManager, this, actionExecutor))
+        dialogCommand = DialogCommand(menuOpener)
+        adminCommand = ReloadCommand(menuManager, configManager, this, actionExecutor)
+
+        server.pluginManager.registerEvents(PauseMenuListener(menuManager, actionExecutor, configManager), this)
 
         registerDynamicCommands()
     }
@@ -52,6 +56,9 @@ class DialogsPlus : JavaPlugin() {
             LifecycleEvents.COMMANDS,
             LifecycleEventHandler<ReloadableRegistrarEvent<Commands>> { event ->
                 val commands = event.registrar()
+                commands.register("dialogs", "Opens the Dialogs+ menu", LegacyCommandAdapter("dialogs", dialogCommand))
+                commands.register("dialogsplus", "Dialogs+ admin command", LegacyCommandAdapter("dialogsplus", adminCommand))
+
                 for ((menuId, rawCommand) in configManager.commandMappings) {
                     if (rawCommand.isNullOrBlank()) {
                         continue

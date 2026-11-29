@@ -1,12 +1,17 @@
 package com.motol.dialogsplus.config
 
-import org.bukkit.ChatColor
+import com.motol.dialogsplus.dialog.TextFormatter
+import net.kyori.adventure.text.Component
 import org.bukkit.configuration.file.FileConfiguration
 
 class ConfigManager(config: FileConfiguration) {
     val isDebug: Boolean = config.getBoolean("settings.debug", false)
 
     val defaultMenu: String = config.getString("settings.default-menu", "main") ?: "main"
+
+    val isPauseMenuEnabled: Boolean = config.getBoolean("pause-menu.enabled", false)
+
+    val pauseMenuId: String = config.getString("pause-menu.menu", "main") ?: "main"
 
     val isIconsEnabled: Boolean = config.getBoolean("icons.enabled", true)
 
@@ -19,11 +24,11 @@ class ConfigManager(config: FileConfiguration) {
 
     private val prefix: String = config.getString("messages.prefix", "") ?: ""
 
-    private val fallbackMessage: String = ChatColor.translateAlternateColorCodes('&', prefix)
+    private val fallbackMessage: Component = TextFormatter.parse(prefix)
 
-    private val messages: Map<String, String> =
+    private val messages: Map<String, Component> =
         config.getConfigurationSection("messages")?.getKeys(false)?.associateWith {
-            ChatColor.translateAlternateColorCodes('&', prefix + (config.getString("messages.$it") ?: ""))
+            TextFormatter.parse(prefix + (config.getString("messages.$it") ?: ""))
         } ?: emptyMap()
 
     val commandMappings: Map<String, String?> =
@@ -31,7 +36,7 @@ class ConfigManager(config: FileConfiguration) {
             section.getKeys(false).associateWith { section.getString(it) }
         } ?: emptyMap()
 
-    fun getMessage(key: String): String {
+    fun getMessage(key: String): Component {
         return messages[key] ?: fallbackMessage
     }
 }

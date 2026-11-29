@@ -8,6 +8,15 @@
 commands:
   main: "/menu"
 
+# Optional: show one menu as a button on the vanilla Game Menu (the Esc screen).
+# OFF by default. Needs a full server restart. The menu is built once at startup, so
+# %placeholders% are not resolved and buttons are not hidden per permission there
+# (a button's permission is still checked when it is clicked).
+pause-menu:
+  enabled: false        # off by default
+  name: "Button"        # text on the button (supports & colours and MiniMessage)
+  menu: main            # id of the menu the button opens
+
 # General settings
 settings:
   debug: false

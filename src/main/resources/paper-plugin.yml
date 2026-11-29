@@ -1,0 +1,29 @@
+name: DialogsPlus
+version: '3.0'
+main: com.motol.dialogsplus.DialogsPlus
+bootstrapper: com.motol.dialogsplus.DialogsPlusBootstrap
+loader: com.motol.dialogsplus.DialogsPlusLoader
+api-version: '26.3'
+author: motol
+folia-supported: true
+
+dependencies:
+  server:
+    PlaceholderAPI:
+      load: BEFORE
+      required: false
+      join-classpath: true
+
+permissions:
+  dialogsplus.use:
+    description: Open menus (/dialogs, mapped commands, the Game Menu button)
+    default: true
+  dialogsplus.reload:
+    description: Reload, export and import menus
+    default: op
+  dialogsplus.edit:
+    description: Use the in-game menu editor
+    default: op
+  dialogsplus.open.others:
+    description: Open a menu for another player with /dialogs <menu-id> <player>
+    default: op

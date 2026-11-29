@@ -120,8 +120,10 @@ Typing `/menu` then behaves exactly like `/dialogs main`.
 - PlaceholderAPI support in menu titles, external titles, body text, button labels, and tooltips (only active if PlaceholderAPI is installed; works fine without it, placeholders just won't be replaced)
 - Import/export of individual menus as shareable .yml files
 - Config-driven custom commands that open a menu directly (e.g. `/menu`)
-- Config-driven messages (prefix, no-permission, menu-not-found, etc.), colorable with `&` codes
+- Config-driven messages (prefix, no-permission, menu-not-found, etc.)
 - `/dialogsplus reload` - reloads menus from disk without restarting
+- Colour support everywhere: `&` codes, `&#rrggbb` hex and MiniMessage tags (see [Colours and MiniMessage](#colours-and-minimessage))
+- Optional Game Menu (Esc screen) button that opens a menu, off by default (see [Game Menu button](#game-menu-button-pause-menu))
 
 ---
 
@@ -408,6 +410,35 @@ components:
       - type: OPEN_MENU
         target: main
 ```
+
+## Colours and MiniMessage
+
+Every piece of menu text supports colour codes and MiniMessage: titles, external titles, body lines, button labels, tooltips, input labels, dropdown options and `SEND_MESSAGE` messages. So do all messages in config.yml and the pause-menu button name.
+
+- Legacy codes: `&a`, `&l`, `&r`, ... (a colour code also clears earlier formatting, like in vanilla chat)
+- Hex colours: `&#ff8800` or `&x&f&f&8&8&0&0`
+- MiniMessage tags: `<red>`, `<bold>`, `<gradient:red:blue>text</gradient>`, `<rainbow>`, `<#ff8800>`, `<click:...>`, ...
+- Both styles can be mixed in one string, e.g. `"&6Welcome <gradient:aqua:blue>%player_name%</gradient>"`
+
+Text a player types into an input and that you insert with `{id}` into a `SEND_MESSAGE` is stripped of tags and colour codes first, so players can't inject formatting.
+
+The in-game editor shows the raw text (so you can see and edit the codes); Preview shows the coloured result.
+
+## Game Menu button (pause-menu)
+
+Adds one button to the vanilla Game Menu (the Esc screen) that opens one of your menus. **Off by default.**
+
+```yaml
+pause-menu:
+  enabled: false        # set to true to turn it on
+  name: "Button"        # text on the button (supports & colours and MiniMessage)
+  menu: main            # id of the menu the button opens
+```
+
+- Needs a full server restart (`/dialogsplus reload` does not apply it).
+- If `name` is blank, the menu's title is used instead.
+- Only one menu can be attached to the button.
+
 
 ## Roadmap (not built yet)
 

@@ -27,7 +27,18 @@ object IconParser {
         Material.BARRIER to "item/barrier"
     )
 
-    fun toComponent(icon: String?, viewer: Player): Component? {
+    fun toComponent(icon: String?, viewer: Player?): Component? {
+        if (viewer != null) {
+            return resolve(icon, viewer)
+        }
+        return try {
+            resolve(icon, null)
+        } catch (t: Throwable) {
+            null
+        }
+    }
+
+    private fun resolve(icon: String?, viewer: Player?): Component? {
         if (icon.isNullOrBlank()) {
             return null
         }
@@ -35,7 +46,7 @@ object IconParser {
         val lower = trimmed.lowercase()
 
         if (lower == "player_head:{self}") {
-            return Component.`object`(ObjectContents.playerHead(viewer.uniqueId))
+            return viewer?.let { Component.`object`(ObjectContents.playerHead(it.uniqueId)) }
         }
         if (lower.startsWith("player_head:")) {
             val name = trimmed.substring("player_head:".length)

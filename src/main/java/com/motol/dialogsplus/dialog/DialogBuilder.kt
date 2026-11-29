@@ -22,9 +22,37 @@ typealias ActionRunner = (Player, Menu, MenuComponent, DialogResponseView) -> Un
 
 object DialogBuilder {
     fun build(menu: Menu, viewer: Player, actionRunner: ActionRunner): Dialog {
+        val (base, type) = assemble(menu, viewer) { component ->
+            buildButton(component, viewer) { builder ->
+                builder.action(
+                    DialogAction.customClick(
+                        DialogActionCallback { view, audience ->
+                            if (audience is Player) {
+                                actionRunner(audience, menu, component, view)
+                            }
+                        },
+                        ClickCallback.Options.builder().build()
+                    )
+                )
+            }
+        }
+
+        return Dialog.create { factory ->
+            factory
+                .empty()
+                .base(base)
+                .type(type)
+        }
+    }
+
+    fun assemble(
+        menu: Menu,
+        viewer: Player?,
+        makeButton: (MenuComponent) -> ActionButton
+    ): Pair<DialogBase, DialogType> {
         val bodyLines = ArrayList<DialogBody>()
         for (line in menu.body) {
-            bodyLines.add(DialogBody.plainMessage(Component.text(PlaceholderSupport.apply(viewer, line))))
+            bodyLines.add(DialogBody.plainMessage(TextFormatter.parse(line, viewer)))
         }
 
         val inputs = ArrayList<DialogInput>()
@@ -32,13 +60,13 @@ object DialogBuilder {
 
         for (component in menu.components) {
             val permission = component.permission
-            if (!permission.isNullOrBlank() && !viewer.hasPermission(permission)) {
+            if (viewer != null && !permission.isNullOrBlank() && !viewer.hasPermission(permission)) {
                 continue
             }
 
             val type = component.type ?: continue
             val key = "f_${component.id}"
-            val label = Component.text(component.label)
+            val label = TextFormatter.parse(component.label, viewer)
 
             when (type) {
                 MenuComponent.Type.TEXT_INPUT -> inputs.add(DialogInput.text(key, label).build())
@@ -47,7 +75,7 @@ object DialogBuilder {
 
                 MenuComponent.Type.SINGLE_OPTION_INPUT -> {
                     val entries = component.options.map {
-                        SingleOptionDialogInput.OptionEntry.create(it, Component.text(it), false)
+                        SingleOptionDialogInput.OptionEntry.create(it, TextFormatter.parse(it, viewer), false)
                     }
                     inputs.add(DialogInput.singleOption(key, label, entries).build())
                 }
@@ -61,18 +89,18 @@ object DialogBuilder {
                     inputs.add(builder.build())
                 }
 
-                MenuComponent.Type.BUTTON -> buttons.add(buildButton(menu, component, viewer, actionRunner))
+                MenuComponent.Type.BUTTON -> buttons.add(makeButton(component))
             }
         }
 
-        val baseBuilder = DialogBase.builder(Component.text(PlaceholderSupport.apply(viewer, menu.title)))
+        val baseBuilder = DialogBase.builder(TextFormatter.parse(menu.title, viewer))
             .canCloseWithEscape(menu.canCloseWithEscape)
             .body(bodyLines)
             .inputs(inputs)
 
         val externalTitle = menu.externalTitle
         if (externalTitle != null) {
-            baseBuilder.externalTitle(Component.text(PlaceholderSupport.apply(viewer, externalTitle)))
+            baseBuilder.externalTitle(TextFormatter.parse(externalTitle, viewer))
         }
 
         val base = baseBuilder.build()
@@ -84,23 +112,15 @@ object DialogBuilder {
             DialogType.multiAction(buttons).exitAction(closeButton).build()
         }
 
-        return Dialog.create { factory ->
-            factory
-                .empty()
-                .base(base)
-                .type(dialogType)
-        }
+        return Pair(base, dialogType)
     }
 
-    private fun buildButton(
-        menu: Menu,
+    fun buildButton(
         component: MenuComponent,
-        viewer: Player,
-        actionRunner: ActionRunner
+        viewer: Player?,
+        fallbackAction: (ActionButton.Builder) -> Unit
     ): ActionButton {
-        val label = PlaceholderSupport.apply(viewer, component.label)
-
-        var labelComponent: Component = Component.text(label)
+        var labelComponent: Component = TextFormatter.parse(component.label, viewer)
         val iconComponent = IconParser.toComponent(component.icon, viewer)
         if (iconComponent != null) {
             labelComponent = Component.empty()
@@ -113,7 +133,7 @@ object DialogBuilder {
 
         val tooltip = component.tooltip
         if (tooltip != null) {
-            buttonBuilder.tooltip(Component.text(PlaceholderSupport.apply(viewer, tooltip)))
+            buttonBuilder.tooltip(TextFormatter.parse(tooltip, viewer))
         }
 
         if (component.actions.size == 1) {
@@ -130,17 +150,7 @@ object DialogBuilder {
             }
         }
 
-        buttonBuilder.action(
-            DialogAction.customClick(
-                DialogActionCallback { view, audience ->
-                    if (audience is Player) {
-                        actionRunner(audience, menu, component, view)
-                    }
-                },
-                ClickCallback.Options.builder().build()
-            )
-        )
-
+        fallbackAction(buttonBuilder)
         return buttonBuilder.build()
     }
 }

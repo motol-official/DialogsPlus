@@ -11,7 +11,7 @@ import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 
 class ActionExecutor(private val menuManager: MenuManager) {
-    fun execute(player: Player, menu: Menu, component: MenuComponent, view: DialogResponseView) {
+    fun execute(player: Player, menu: Menu, component: MenuComponent, view: DialogResponseView?) {
         for (action in component.actions) {
             val type = action.type ?: continue
             when (type) {
@@ -24,7 +24,9 @@ class ActionExecutor(private val menuManager: MenuManager) {
 
                 MenuAction.Type.CLOSE -> player.closeDialog()
 
-                MenuAction.Type.SEND_MESSAGE -> player.sendMessage(substitute(action.message, menu, view))
+                MenuAction.Type.SEND_MESSAGE -> player.sendMessage(
+                    TextFormatter.parse(substitute(action.message, menu, view, sanitize = true), player)
+                )
 
                 MenuAction.Type.OPEN_MENU -> {
                     val target = menuManager.getMenu(action.target)
@@ -52,7 +54,12 @@ class ActionExecutor(private val menuManager: MenuManager) {
         }
     }
 
-    private fun substitute(template: String?, menu: Menu, view: DialogResponseView): String {
+    private fun substitute(
+        template: String?,
+        menu: Menu,
+        view: DialogResponseView?,
+        sanitize: Boolean = false
+    ): String {
         if (template == null) {
             return ""
         }
@@ -67,12 +74,12 @@ class ActionExecutor(private val menuManager: MenuManager) {
             }
             val key = "f_${input.id}"
             val value = when (input.type) {
-                MenuComponent.Type.TEXT_INPUT, MenuComponent.Type.SINGLE_OPTION_INPUT -> view.getText(key) ?: ""
-                MenuComponent.Type.BOOLEAN_INPUT -> view.getBoolean(key)?.toString() ?: ""
-                MenuComponent.Type.NUMBER_INPUT -> view.getFloat(key)?.toString() ?: ""
+                MenuComponent.Type.TEXT_INPUT, MenuComponent.Type.SINGLE_OPTION_INPUT -> view?.getText(key) ?: ""
+                MenuComponent.Type.BOOLEAN_INPUT -> view?.getBoolean(key)?.toString() ?: ""
+                MenuComponent.Type.NUMBER_INPUT -> view?.getFloat(key)?.toString() ?: ""
                 else -> ""
             }
-            result = result.replace(token, value)
+            result = result.replace(token, if (sanitize) TextFormatter.sanitizeInput(value) else value)
         }
         return result
     }
