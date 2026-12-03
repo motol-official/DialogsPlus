@@ -29,9 +29,9 @@ class DialogsPlus : JavaPlugin() {
             dataFolder.mkdirs()
         }
 
-        val readmeFile = File(dataFolder, "README.txt")
+        val readmeFile = File(dataFolder, "README.md")
         if (!readmeFile.exists()) {
-            saveResource("README.txt", false)
+            saveResource("README.md", false)
         }
 
         saveDefaultConfig()

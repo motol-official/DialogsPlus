@@ -1,5 +1,5 @@
 name: DialogsPlus
-version: '3.0'
+version: '3.1'
 main: com.motol.dialogsplus.DialogsPlus
 bootstrapper: com.motol.dialogsplus.DialogsPlusBootstrap
 loader: com.motol.dialogsplus.DialogsPlusLoader
