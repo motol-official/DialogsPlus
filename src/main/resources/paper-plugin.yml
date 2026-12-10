@@ -2,7 +2,6 @@ name: DialogsPlus
 version: '3.2'
 main: com.motol.dialogsplus.DialogsPlus
 bootstrapper: com.motol.dialogsplus.DialogsPlusBootstrap
-loader: com.motol.dialogsplus.DialogsPlusLoader
 api-version: '26.4'
 author: motol
 folia-supported: true
@@ -26,4 +25,7 @@ permissions:
     default: op
   dialogsplus.open.others:
     description: Open a menu for another player with /dialogs <menu-id> <player>
+    default: op
+  dialogsplus.update:
+    description: Receive update notifications and use /dialogsplus notifier
     default: op

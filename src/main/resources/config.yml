@@ -17,6 +17,14 @@ pause-menu:
   name: "Button"        # text on the button (supports & colours and MiniMessage)
   menu: main            # id of the menu the button opens
 
+# Tells admins (permission dialogsplus.update) when a newer release is available.
+# Toggle in-game with /dialogsplus notifier on|off and /dialogsplus notifier auto on|off
+update-checker:
+  enabled: true
+  auto-download: true
+  interval-hours: 6
+  notify-on-join: true
+
 # General settings
 settings:
   debug: false

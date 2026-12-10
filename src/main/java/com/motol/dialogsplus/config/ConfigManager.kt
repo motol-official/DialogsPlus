@@ -22,6 +22,14 @@ class ConfigManager(config: FileConfiguration) {
     val useDialogsPermission: String =
         config.getString("permissions.use-dialogs-command", "dialogsplus.use") ?: "dialogsplus.use"
 
+    val updateEnabled: Boolean = config.getBoolean("update-checker.enabled", true)
+
+    val updateAutoDownload: Boolean = config.getBoolean("update-checker.auto-download", true)
+
+    val updateIntervalHours: Int = config.getInt("update-checker.interval-hours", 6)
+
+    val updateNotifyOnJoin: Boolean = config.getBoolean("update-checker.notify-on-join", true)
+
     private val prefix: String = config.getString("messages.prefix", "") ?: ""
 
     private val fallbackMessage: Component = TextFormatter.parse(prefix)
@@ -38,5 +46,9 @@ class ConfigManager(config: FileConfiguration) {
 
     fun getMessage(key: String): Component {
         return messages[key] ?: fallbackMessage
+    }
+
+    fun format(text: String): Component {
+        return TextFormatter.parse(prefix + text)
     }
 }

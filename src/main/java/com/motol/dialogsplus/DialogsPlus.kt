@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.StringArgumentType
 import com.motol.dialogsplus.config.ConfigManager
 import com.motol.dialogsplus.dialog.ActionExecutor
 import com.motol.dialogsplus.storage.MenuManager
+import com.motol.dialogsplus.update.UpdateChecker
 import io.papermc.paper.command.brigadier.CommandSourceStack
 import io.papermc.paper.command.brigadier.Commands
 import io.papermc.paper.plugin.lifecycle.event.handler.LifecycleEventHandler
@@ -21,6 +22,7 @@ class DialogsPlus : JavaPlugin() {
     private lateinit var menuOpener: MenuOpener
     private lateinit var dialogCommand: DialogCommand
     private lateinit var adminCommand: ReloadCommand
+    private lateinit var updateChecker: UpdateChecker
 
     override fun onEnable() {
         logger.info("Dialogs+ enabled")
@@ -43,8 +45,12 @@ class DialogsPlus : JavaPlugin() {
         val actionExecutor = ActionExecutor(menuManager)
         menuOpener = MenuOpener(menuManager, actionExecutor, configManager)
 
+        updateChecker = UpdateChecker(this, configManager, file)
+        server.pluginManager.registerEvents(updateChecker, this)
+        updateChecker.start()
+
         dialogCommand = DialogCommand(menuOpener)
-        adminCommand = ReloadCommand(menuManager, configManager, this, actionExecutor)
+        adminCommand = ReloadCommand(menuManager, configManager, this, actionExecutor, updateChecker)
 
         server.pluginManager.registerEvents(PauseMenuListener(menuManager, actionExecutor, configManager), this)
 
@@ -92,6 +98,9 @@ class DialogsPlus : JavaPlugin() {
     }
 
     override fun onDisable() {
+        if (::updateChecker.isInitialized) {
+            updateChecker.stop()
+        }
         logger.info("Dialogs+ disabled")
     }
 }
