@@ -5,10 +5,11 @@ import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 
 object PlaceholderSupport {
-    private val enabled: Boolean = Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")
-
     fun apply(player: Player, text: String): String {
-        if (!enabled) {
+        if (text.indexOf('%') < 0) {
+            return text
+        }
+        if (!Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) {
             return text
         }
         return try {

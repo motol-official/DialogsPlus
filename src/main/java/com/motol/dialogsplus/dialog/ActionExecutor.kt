@@ -15,17 +15,19 @@ class ActionExecutor(private val menuManager: MenuManager) {
         for (action in component.actions) {
             val type = action.type ?: continue
             when (type) {
-                MenuAction.Type.RUN_COMMAND -> player.performCommand(substitute(action.command, menu, view))
+                MenuAction.Type.RUN_COMMAND -> player.performCommand(
+                    substitute(player, action.command, menu, view).removePrefix("/")
+                )
 
                 MenuAction.Type.RUN_COMMAND_AS_CONSOLE -> Bukkit.dispatchCommand(
                     Bukkit.getConsoleSender(),
-                    substitute(action.command, menu, view)
+                    substitute(player, action.command, menu, view).removePrefix("/")
                 )
 
                 MenuAction.Type.CLOSE -> player.closeDialog()
 
                 MenuAction.Type.SEND_MESSAGE -> player.sendMessage(
-                    TextFormatter.parse(substitute(action.message, menu, view, sanitize = true), player)
+                    TextFormatter.parse(substitute(player, action.message, menu, view, sanitize = true))
                 )
 
                 MenuAction.Type.OPEN_MENU -> {
@@ -36,7 +38,7 @@ class ActionExecutor(private val menuManager: MenuManager) {
                 }
 
                 MenuAction.Type.OPEN_URL -> {
-                    val url = substitute(action.url, menu, view)
+                    val url = substitute(player, action.url, menu, view)
                     player.sendMessage(
                         Component.text("Click here to open the link")
                             .clickEvent(ClickEvent.openUrl(url))
@@ -44,7 +46,7 @@ class ActionExecutor(private val menuManager: MenuManager) {
                 }
 
                 MenuAction.Type.SUGGEST_COMMAND -> {
-                    val cmd = substitute(action.command, menu, view)
+                    val cmd = substitute(player, action.command, menu, view)
                     player.sendMessage(
                         Component.text("Click here to run: $cmd")
                             .clickEvent(ClickEvent.suggestCommand(cmd))
@@ -55,6 +57,7 @@ class ActionExecutor(private val menuManager: MenuManager) {
     }
 
     private fun substitute(
+        player: Player,
         template: String?,
         menu: Menu,
         view: DialogResponseView?,
@@ -63,10 +66,13 @@ class ActionExecutor(private val menuManager: MenuManager) {
         if (template == null) {
             return ""
         }
-        if (template.indexOf('{') < 0) {
-            return template
+        var result: String = PlaceholderSupport.apply(player, template)
+        if (result.indexOf('{') < 0) {
+            return result
         }
-        var result: String = template
+        if (menu.components.none { it.id == "player" }) {
+            result = result.replace("{player}", player.name)
+        }
         for (input in menu.components) {
             val token = "{${input.id}}"
             if (!result.contains(token)) {
